@@ -1,0 +1,1 @@
+{"ambient_c":30.0,"cooling":{"strategy":"forced_air"},"dt_s":1.0,"duration_s":1800,"initial_soc":1.0,"initial_temp_c":30.0,"integrator":"rk4","model":"one_node","n_cells":24,"name":"pack-24-cells-2c","profile":{"c_rate":2.0,"type":"constant"}}

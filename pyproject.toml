@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "battery-thermal-model"
+version = "1.0.0"
+description = "Lumped Li-ion battery thermal model with Bernardi heat generation and cooling-strategy comparison (educational)"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24", "matplotlib>=3.6"]
+
+[project.scripts]
+battery-thermal-model = "battery_thermal_model.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

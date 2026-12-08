@@ -1,0 +1,1 @@
+{"ambient_c":25.0,"cooling":{"strategy":"natural"},"dt_s":1.0,"duration_s":3600,"initial_soc":1.0,"initial_temp_c":25.0,"integrator":"rk4","model":"one_node","name":"pulse-3c-natural","profile":{"c_rate":3.0,"off_s":120,"on_s":60,"type":"pulse"}}

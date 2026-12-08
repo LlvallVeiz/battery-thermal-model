@@ -1,0 +1,79 @@
+{
+  "discharge-1c-natural": {
+    "peak_temp_c": 31.931,
+    "peak_surface_temp_c": 31.931,
+    "final_temp_c": 31.931,
+    "final_soc": 0.0,
+    "total_heat_j": 785.1,
+    "total_heat_out_j": 473.14,
+    "stored_energy_j": 311.87,
+    "energy_residual_percent": 0.0103,
+    "time_to_45c_s": null,
+    "time_to_60c_s": null
+  },
+  "discharge-2c-two-node": {
+    "peak_temp_c": 37.39,
+    "peak_surface_temp_c": 33.481,
+    "final_temp_c": 37.39,
+    "final_soc": 0.0,
+    "total_heat_j": 1907.53,
+    "total_heat_out_j": 1402.74,
+    "stored_energy_j": 504.78,
+    "energy_residual_percent": 0.0,
+    "time_to_45c_s": null,
+    "time_to_60c_s": null
+  },
+  "pulse-3c-natural": {
+    "peak_temp_c": 48.15,
+    "peak_surface_temp_c": 48.15,
+    "final_temp_c": 46.186,
+    "final_soc": 0.0,
+    "total_heat_j": 2694.84,
+    "total_heat_out_j": 1742.76,
+    "stored_energy_j": 953.37,
+    "energy_residual_percent": -0.0478,
+    "time_to_45c_s": 3113.0391610954516,
+    "time_to_60c_s": null
+  },
+  "ev-profile-cold-plate": {
+    "peak_temp_c": 30.339,
+    "peak_surface_temp_c": 26.327,
+    "final_temp_c": 27.001,
+    "final_soc": 0.125,
+    "total_heat_j": 1258.27,
+    "total_heat_out_j": 1187.95,
+    "stored_energy_j": 70.31,
+    "energy_residual_percent": 0.0006,
+    "time_to_45c_s": null,
+    "time_to_60c_s": null
+  },
+  "pack-24-cells-2c": {
+    "peak_temp_c": 38.688,
+    "peak_surface_temp_c": 38.688,
+    "final_temp_c": 38.688,
+    "final_soc": 0.0,
+    "total_heat_j": 1788.38,
+    "total_heat_out_j": 1397.44,
+    "stored_energy_j": 390.94,
+    "energy_residual_percent": 0.0,
+    "time_to_45c_s": null,
+    "time_to_60c_s": null,
+    "pack_n_cells": 24,
+    "pack_total_heat_j": 42921.24,
+    "pack_mean_heat_w": 23.8451
+  },
+  "cooling_comparison_2c": {
+    "cold_plate": {
+      "peak_temp_c": 31.663,
+      "final_temp_c": 31.663
+    },
+    "forced_air": {
+      "peak_temp_c": 37.39,
+      "final_temp_c": 37.39
+    },
+    "natural": {
+      "peak_temp_c": 47.183,
+      "final_temp_c": 47.183
+    }
+  }
+}

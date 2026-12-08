@@ -1,0 +1,1 @@
+{"ambient_c":25.0,"cooling":{"strategy":"natural"},"dt_s":1.0,"duration_s":3600,"initial_soc":1.0,"initial_temp_c":25.0,"integrator":"rk4","model":"one_node","name":"discharge-1c-natural","profile":{"c_rate":1.0,"type":"constant"}}

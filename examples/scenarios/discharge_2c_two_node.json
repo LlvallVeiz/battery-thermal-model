@@ -1,0 +1,1 @@
+{"ambient_c":25.0,"cooling":{"strategy":"forced_air"},"dt_s":1.0,"duration_s":1800,"initial_soc":1.0,"initial_temp_c":25.0,"integrator":"rk4","model":"two_node","name":"discharge-2c-two-node","profile":{"c_rate":2.0,"type":"constant"}}

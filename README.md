@@ -1,0 +1,191 @@
+# battery-thermal-model
+
+An end-to-end, educational lumped-parameter thermal model of a lithium-ion
+cell: Bernardi heat generation, one-node and two-node (core–surface)
+thermal models, cooling-strategy comparison, pack scaling, and reporting —
+validated against independent hand calculations.
+
+> **Scope:** this is an educational lumped model for learning and
+> back-of-envelope analysis. It is **not** a safety certification tool and
+> **not** guidance for inducing thermal runaway in real hardware. The
+> 45/60 °C values in reports are simulation analysis markers only.
+
+## Background and theory
+
+Heat generation follows the simplified Bernardi energy balance
+(Bernardi, Pawlikowski & Newman, 1985), with discharge current positive:
+
+```
+Q = I·(U − V) + I·T·dU/dT  =  I²·R + I·T·dU/dT
+```
+
+- `I²·R` — irreversible heat (ohmic + polarisation). Internal resistance
+  `R(T, SOC)` uses an Arrhenius temperature factor times a simple SOC factor
+  that rises at low SOC.
+- `I·T·dU/dT` — reversible entropic heat. `dU/dT` (order 0.1 mV/K, strongly
+  SOC-dependent in reality) comes from a documented illustrative table, so
+  this term can be endothermic on discharge.
+
+Temperature follows a lumped energy balance. One-node model:
+
+```
+C·dT/dt = Q − h·A·(T − T_sink),   C = m·cp
+```
+
+Two-node (core–surface) model, after the second-order structure used for
+18650 core-temperature estimation in the literature:
+
+```
+Cc·dTc/dt = Q − G·(Tc − Ts)
+Cs·dTs/dt = G·(Tc − Ts) − h·A·(Ts − T_sink)
+```
+
+Cooling strategies are effective coefficients `h` over the cell surface:
+natural convection 8, forced air 35, liquid cold plate 250 W/(m²·K)
+(effective value including contact losses; raw plate interfaces reach
+500–1500). SOC follows coulomb counting; at SOC 0 the current is clamped
+to zero. Integration is fixed-step Euler or RK4 (heat recomputed at every
+RK4 stage). Full theory, parameter provenance, and references are in
+[docs/RESEARCH.md](docs/RESEARCH.md); hand-calculation validation is in
+[docs/VALIDATION.md](docs/VALIDATION.md).
+
+Default cell: generic 18650, 45 g, cp = 1000 J/(kg·K) (measured Sony
+US-18650 values are 0.96–1.04 J/(g·K)), 2.6 Ah, R_ref = 50 mΩ at 25 °C —
+all documented assumptions, editable per scenario.
+
+## Features
+
+- Current profiles: constant C-rate, pulse train, piecewise segments,
+  interpolated point series (EV-like).
+- Metrics: peak/core/surface temperature, time to 45/60 °C analysis
+  markers, total heat generated/rejected/stored, energy-balance residual,
+  charge throughput.
+- Cooling comparison across strategies on one scenario.
+- Pack scaling for N identical cells (assumption stated in every output).
+- Reports: Markdown + HTML + CSV time series + PNG temperature plot.
+- CLI: `simulate`, `compare-cooling`, `validate`, `report`.
+
+## Project structure
+
+```
+battery-thermal-model/
+├── src/battery_thermal_model/
+│   ├── cell.py            # CellParams, geometry, capacitances
+│   ├── electrochem.py     # OCV(SOC), dU/dT(SOC) table
+│   ├── resistance.py      # R(T, SOC): Arrhenius x SOC factor
+│   ├── heat_generation.py # Bernardi equation
+│   ├── cooling.py         # cooling strategy registry (effective h)
+│   ├── thermal.py         # one-node / two-node derivatives, steady states
+│   ├── profiles.py        # constant / pulse / segments / points profiles
+│   ├── simulation.py      # Euler/RK4 engine
+│   ├── metrics.py         # peak, thresholds, energy balance
+│   ├── pack.py            # identical-cell pack scaling
+│   ├── io_utils.py        # scenario JSON, CSV writers
+│   ├── plots.py           # matplotlib PNG plots
+│   ├── report.py          # Markdown/HTML report bundles
+│   ├── validation.py      # hand-calculation validation suite
+│   ├── cli.py             # command-line interface
+│   └── units.py, __init__.py, __main__.py
+├── tests/                 # unittest suite (81 tests)
+├── examples/
+│   ├── scenarios/         # 5 scenario JSON files
+│   ├── run_examples.py    # regenerates examples/output/
+│   └── output/            # real outputs from run_examples.py
+├── docs/                  # RESEARCH.md, VALIDATION.md, ARCHITECTURE.md, USAGE.md
+├── scripts/               # run_tests.py, run_validation.py
+├── pyproject.toml, requirements.txt, LICENSE, CHANGELOG.md
+```
+
+## Quick start
+
+Requires Python ≥ 3.10 with numpy and matplotlib (no install needed):
+
+```bash
+PYTHONPATH=src python3 -m battery_thermal_model validate
+PYTHONPATH=src python3 -m battery_thermal_model simulate examples/scenarios/discharge_1c_natural.json
+PYTHONPATH=src python3 -m battery_thermal_model compare-cooling examples/scenarios/discharge_2c_two_node.json
+PYTHONPATH=src python3 -m battery_thermal_model report examples/scenarios/ev_profile_coldplate.json --out-dir out/report
+python3 scripts/run_tests.py
+python3 examples/run_examples.py
+```
+
+See [docs/USAGE.md](docs/USAGE.md) for the scenario JSON format and the
+Python API.
+
+## Example output (real run)
+
+Generated by `python3 examples/run_examples.py`; full data in
+`examples/output/summary.json` / `summary.md`, per-scenario CSV and PNG
+files alongside.
+
+| Scenario | Peak T (°C) | Final T (°C) | Final SOC | Heat generated (J) | Heat rejected (J) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| discharge-1c-natural (1C, 3600 s, one-node) | 31.931 | 31.931 | 0.0000 | 785.10 | 473.14 |
+| discharge-2c-two-node (2C, 1800 s, forced air) | 37.390 | 37.390 | 0.0000 | 1907.53 | 1402.74 |
+| pulse-3c-natural (3C pulses 60 s/120 s, 3600 s) | 48.150 | 46.186 | 0.0000 | 2694.84 | 1742.76 |
+| ev-profile-cold-plate (EV-like points, 1800 s) | 30.339 | 27.001 | 0.1250 | 1258.27 | 1187.95 |
+| pack-24-cells-2c (2C, 30 °C ambient, forced air) | 38.688 | 38.688 | 0.0000 | 1788.38 | 1397.44 |
+
+Notes: the 3C pulse scenario crosses the 45 °C analysis marker at
+3113.0 s; no scenario reaches 60 °C. The 24-cell pack (identical-cell
+assumption) totals 42921.24 J of generated heat, mean 23.8451 W. Energy
+residuals are ≤ 0.05 % in magnitude for every scenario.
+
+Cooling comparison on the 2C two-node scenario (same profile, only `h`
+changes; total heat differs slightly because resistance depends on
+temperature):
+
+| Cooling | h (W/(m²·K)) | Peak T (°C) | Time to 45 °C |
+| --- | ---: | ---: | --- |
+| cold_plate | 250.0 | 31.663 | not reached |
+| forced_air | 35.0 | 37.390 | not reached |
+| natural | 8.0 | 47.183 | 1674.9 s |
+
+## Validation
+
+`validate` compares the code against hand calculations derived from the
+formulas (arithmetic in [docs/VALIDATION.md](docs/VALIDATION.md)):
+
+```
+case                                             expected      simulated      abs_error  result
+----------------------------------------------------------------------------------------------------
+bernardi_total_heat                              0.182962       0.182962       0.000000  PASS (W)
+bernardi_irreversible_heat                       0.338000       0.338000       0.000000  PASS (W)
+bernardi_reversible_heat                        -0.155038      -0.155038       0.000000  PASS (W)
+one_node_steady_state                           48.897139      48.897118       0.000021  PASS (degC)
+adiabatic_rise                                  45.000000       45.000000       0.000000  PASS (degC)
+two_node_core_steady_state                      51.754281      51.754230       0.000051  PASS (degC)
+two_node_surface_steady_state                   48.897139       48.897091       0.000048  PASS (degC)
+coulomb_counting_soc                             0.500000       0.500000       0.000000  PASS (SOC)
+energy_conservation_residual_percent             0.000000       0.000007       0.000007  PASS (%)
+----------------------------------------------------------------------------------------------------
+9/9 validation cases passed
+```
+
+The test suite (81 unittest tests) passes: `python3 scripts/run_tests.py`.
+
+## Design decisions
+
+- **Transparency over sophistication:** fixed-step integration, every
+  parameter in `CellParams`/`SimConfig`/scenario JSON, no hidden state —
+  any run is reproducible from its inputs.
+- **Assumptions are labelled:** resistance map, dU/dT table, OCV curve,
+  core/surface split, and cold-plate effective `h` are documented teaching
+  approximations with literature-anchored magnitudes, not fitted data.
+- **Energy accounting is a first-class output:** every run reports
+  generated = stored + rejected with its residual, so conservation errors
+  are visible instead of silent.
+
+## Limitations and future work
+
+- No spatial temperature distribution (no CFD/FEM), no electrochemical
+  kinetics, no ageing, no thermal-runaway chemistry, no radiation term.
+- Pack model assumes identical cells with identical per-cell cooling.
+- Future work: fitted HPPC resistance/entropy maps per cell type, tab
+  heating, coolant temperature rise along a cold plate, cell-to-cell
+  variation, and comparison against published experimental discharge
+  curves.
+
+## License
+
+MIT — see [LICENSE](LICENSE).

@@ -1,0 +1,1 @@
+{"ambient_c":25.0,"cooling":{"strategy":"cold_plate"},"dt_s":1.0,"duration_s":1800,"initial_soc":0.9,"initial_temp_c":25.0,"integrator":"rk4","model":"two_node","name":"ev-profile-cold-plate","profile":{"points":[[0,1.3],[120,5.2],[300,2.6],[480,7.8],[600,1.3],[900,5.2],[1200,2.6],[1500,6.5],[1800,1.3]],"type":"points"}}
